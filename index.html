@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11162f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="A premium, offline-first, cel-shaded living reef simulation starring Catopuss.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Catopuss: Living Reef</title>
+</head>
+<body>
+  <main id="app" class="app-shell" aria-label="Catopuss Living Reef">
+    <canvas id="reefCanvas" aria-label="Interactive cel-shaded underwater habitat"></canvas>
+
+    <header class="top-bar" aria-label="Application controls">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <div>
+          <strong>Catopuss</strong>
+          <span>Living Reef</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="installButton" class="control-button control-button--quiet" type="button" hidden>
+          Install
+        </button>
+        <button id="pauseButton" class="control-button control-button--quiet" type="button" aria-pressed="false">
+          Pause
+        </button>
+        <button id="settingsButton" class="control-button" type="button">
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <section class="status-panel" aria-label="Catopuss status">
+      <div class="status-heading">
+        <span id="moodBadge" class="mood-badge">Curious</span>
+        <span id="behaviorText" class="behavior-text">Observing the reef</span>
+      </div>
+      <div class="need-grid" aria-label="Needs">
+        <label><span>Energy</span><progress id="energyMeter" max="1" value="0.8"></progress></label>
+        <label><span>Comfort</span><progress id="comfortMeter" max="1" value="0.7"></progress></label>
+        <label><span>Curiosity</span><progress id="curiosityMeter" max="1" value="0.6"></progress></label>
+        <label><span>Bond</span><progress id="bondMeter" max="1" value="0.4"></progress></label>
+      </div>
+    </section>
+
+    <nav class="action-dock" aria-label="Reef interactions">
+      <button class="action-button" type="button" data-action="invite">
+        <span class="action-icon action-icon--diamond" aria-hidden="true"></span>
+        <span>Invite</span>
+      </button>
+      <button class="action-button" type="button" data-action="bubbles">
+        <span class="action-icon action-icon--bubbles" aria-hidden="true"></span>
+        <span>Bubbles</span>
+      </button>
+      <button class="action-button" type="button" data-action="chime">
+        <span class="action-icon action-icon--chime" aria-hidden="true"></span>
+        <span>Chime</span>
+      </button>
+      <button class="action-button" type="button" data-action="observe">
+        <span class="action-icon action-icon--eye" aria-hidden="true"></span>
+        <span>Observe</span>
+      </button>
+      <button class="action-button" type="button" data-action="rest">
+        <span class="action-icon action-icon--rest" aria-hidden="true"></span>
+        <span>Rest</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="offlineBadge" class="offline-badge" role="status" hidden>Offline</div>
+
+    <section id="loadingPanel" class="blocking-panel" aria-live="polite">
+      <div class="blocking-card">
+        <span class="loading-glyph" aria-hidden="true">◈</span>
+        <h1>Preparing the living reef</h1>
+        <p id="loadingText">Loading the approved Catopuss animation layers…</p>
+      </div>
+    </section>
+
+    <section id="errorPanel" class="blocking-panel" hidden>
+      <div class="blocking-card blocking-card--error">
+        <h1>Living Reef could not start</h1>
+        <p id="errorMessage">A required local asset could not be loaded.</p>
+        <button id="retryButton" class="control-button" type="button">Retry</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <form method="dialog">
+      <header class="dialog-header">
+        <div>
+          <span class="eyebrow">Experience controls</span>
+          <h2 id="settingsTitle">Living Reef settings</h2>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Close settings">×</button>
+      </header>
+
+      <div class="settings-grid">
+        <label class="setting-row">
+          <span><strong>Reduced motion</strong><small>Uses gentler turns and simplified arm deformation.</small></span>
+          <input id="reducedMotionToggle" type="checkbox">
+        </label>
+        <label class="setting-row">
+          <span><strong>High contrast</strong><small>Strengthens value separation and interaction outlines.</small></span>
+          <input id="highContrastToggle" type="checkbox">
+        </label>
+        <label class="setting-row">
+          <span><strong>Reduced glow</strong><small>Restrains bioluminescent accents without hiding information.</small></span>
+          <input id="reducedGlowToggle" type="checkbox">
+        </label>
+        <label class="setting-row">
+          <span><strong>Quiet reef</strong><small>Disables generated chime tones.</small></span>
+          <input id="quietToggle" type="checkbox">
+        </label>
+      </div>
+
+      <section class="settings-note">
+        <h3>Privacy and monetization</h3>
+        <p>This build keeps simulation state on this device. It contains no analytics, advertising, payments, account system, or remote tracking.</p>
+        <div class="legal-links">
+          <a href="./privacy.html">Privacy</a>
+          <a href="./terms.html">Terms</a>
+          <a href="./purchase-policy.html">Purchase policy</a>
+        </div>
+      </section>
+
+      <footer class="dialog-footer">
+        <button id="resetSaveButton" class="control-button control-button--danger" type="button">Reset local habitat</button>
+        <button class="control-button" value="default">Done</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

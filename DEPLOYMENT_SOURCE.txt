@@ -1,0 +1,4 @@
+Private source repository: OffGrid-apps/catopuss-playground
+Private source branch: pwa-living-reef-v1
+Private source commit: c86e64b2cf0d3e965e0cc0a7212f2e5b4c2a2483
+Published application URL: https://offgrid-apps.github.io/catopuss-living-reef/
